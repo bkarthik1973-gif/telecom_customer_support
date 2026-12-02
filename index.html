@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI assisted telecom customer support">
+  <title>Relay Support</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <div>
+          <strong>Relay</strong>
+          <span>Customer support</span>
+        </div>
+      </div>
+
+      <div class="sidebar-copy">
+        <span class="eyebrow">AI assistant</span>
+        <h1>Help that keeps people connected.</h1>
+        <p>Ask about plans, billing, devices, or network issues and get a clear next step.</p>
+      </div>
+
+      <div class="support-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Support online</strong>
+          <span>Replies are generated instantly</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="chat-panel" aria-label="Customer support chat">
+      <header class="chat-header">
+        <div>
+          <span class="eyebrow">Telecom support</span>
+          <h2>How can we help?</h2>
+        </div>
+        <div class="assistant-badge"><span class="status-dot" aria-hidden="true"></span> AI assistant</div>
+      </header>
+
+      <div class="conversation" id="conversation" aria-live="polite">
+        <div class="message assistant-message">
+          <div class="avatar" aria-hidden="true">R</div>
+          <div class="message-content">
+            <span class="message-label">Relay assistant</span>
+            <p>Hello! I can help with your mobile plan, billing, device connectivity, or network. What’s going on?</p>
+            <time>Just now</time>
+          </div>
+        </div>
+        <div class="quick-prompts" aria-label="Suggested questions">
+          <button type="button" class="prompt-chip">How can I reduce network issues?</button>
+          <button type="button" class="prompt-chip">Help me understand my data plan bill</button>
+          <button type="button" class="prompt-chip">My mobile data is not working</button>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <label class="sr-only" for="message-input">Your message</label>
+        <textarea id="message-input" rows="1" maxlength="2000" placeholder="Describe your issue..." required></textarea>
+        <div class="composer-footer">
+          <span id="character-count">0 / 2000</span>
+          <button class="send-button" type="submit" aria-label="Send message">
+            <span>Send</span>
+            <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </form>
+      <p class="privacy-note">Never share passwords, payment card numbers, or one-time codes.</p>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
