@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 const promptOptions = [
   'How can I reduce network issues?',
   'Help me understand my data plan bill',
@@ -35,7 +37,7 @@ function App() {
     setError('');
     setIsSending(true);
 
-    fetch('/api/chat', {
+    fetch(`${apiBaseUrl}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

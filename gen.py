@@ -17,6 +17,14 @@ load_dotenv()
 MAX_PROMPT_LENGTH = 2000
 MAX_RETRIES = 3
 MODEL = "gemini-3.8-flash"
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
 RESPONSES_FILE = Path(__file__).with_name("responses.md")
 SYSTEM_INSTRUCTION_FILE = Path(__file__).with_name("system_instruction.md")
 logger = logging.getLogger(__name__)
@@ -24,7 +32,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title="Relay Telecom Support API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
