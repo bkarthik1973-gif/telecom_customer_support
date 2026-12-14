@@ -1,39 +1,30 @@
 # telecom_customer_support
 
-Minimal React chat interface with a FastAPI backend.
+Minimal React telecom support chat using the Gemini JavaScript SDK.
 
-Install the Python dependencies and create a `.env` file in the project root:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Add `GEMINI_API_KEY=your-gemini-api-key` to `.env`. Keep this key out of the frontend.
-
-Start the backend and frontend in separate terminals:
-
-```powershell
-uvicorn gen:app --reload --port 8001
-```
+Set `GEMINI_API_KEY=your-gemini-api-key` in the project-root `.env` file,
+then start the frontend. Vite maps this variable to
+`import.meta.env.VITE_GEMINI_API_KEY` for the chat component. An explicit
+`VITE_GEMINI_API_KEY` takes precedence if both are set.
 
 ```powershell
 npm install
 npm run dev
 ```
 
-The Vite development server proxies `/api` requests to FastAPI on port 8001 when
-`VITE_API_BASE_URL` is unset. Create a production frontend build with `npm run build`.
+The chat calls Gemini directly from the browser and continues the conversation
+using the previous interaction ID. Create a production frontend build with
+`npm run build`.
 
 ## Deployment
 
-Deploy the React frontend and FastAPI backend as separate projects:
+Netlify builds the React frontend using `netlify.toml` and publishes `dist`.
+Set `VITE_GEMINI_API_KEY` in the Netlify environment variables.
 
-- **Netlify (frontend):** `netlify.toml` configures `npm run build` and publishes
-  `dist`. Set `VITE_API_BASE_URL` to the deployed Vercel API origin, such as
-  `https://your-api.vercel.app` (no trailing slash).
-- **Vercel (backend):** `pyproject.toml` points to the FastAPI app as `gen:app`.
-  Set `GEMINI_API_KEY` and `FRONTEND_ORIGINS` in the Vercel project’s environment
-  variables. `FRONTEND_ORIGINS` should contain your Netlify site origin, such as
-  `https://your-site.netlify.app`; separate multiple origins with commas.
+**Security:** A `VITE_` variable is included in the browser bundle and can be
+viewed by site visitors. Use a dedicated API key with appropriate restrictions
+and quotas; do not use an unrestricted secret key. A server-side API is safer
+for production use.
 
-Redeploy each project after changing its environment variables.
+The FastAPI app in `gen.py` remains independently deployable on Vercel using
+`pyproject.toml`, but the React frontend no longer calls it.

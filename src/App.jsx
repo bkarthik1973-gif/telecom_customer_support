@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { GoogleGenAI } from '@google/genai';
+import systemInstruction from '../system_instruction.md?raw';
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+const gemini = apiKey ? new GoogleGenAI({ apiKey }) : null;
+const model = 'gemini-3.8-flash';
 
 const promptOptions = [
   'How can I reduce network issues?',
@@ -28,7 +32,7 @@ function App() {
     });
   }, [messages]);
 
-  function submitMessage(text) {
+  async function submitMessage(text) {
     const trimmed = text.trim();
     if (!trimmed || isSending) return;
 
@@ -37,29 +41,30 @@ function App() {
     setError('');
     setIsSending(true);
 
-    fetch(`${apiBaseUrl}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: trimmed,
-        previous_interaction_id: interactionId,
-      }),
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.detail || 'The support service could not respond.');
-        }
-        setInteractionId(data.interaction_id);
-        setMessages((current) => [
-          ...current,
-          { type: 'assistant', text: data.reply },
-        ]);
-      })
-      .catch((requestError) => {
-        setError(requestError.message || 'Could not reach the support service.');
-      })
-      .finally(() => setIsSending(false));
+    try {
+      if (!gemini) {
+        throw new Error(
+          'Gemini is not configured. Set GEMINI_API_KEY in .env or VITE_GEMINI_API_KEY in deployment settings.',
+        );
+      }
+
+      const interaction = await gemini.interactions.create({
+        model,
+        input: trimmed,
+        system_instruction: systemInstruction,
+        previous_interaction_id: interactionId || undefined,
+      });
+
+      setInteractionId(interaction.id);
+      setMessages((current) => [
+        ...current,
+        { type: 'assistant', text: interaction.output_text || 'I could not generate a response.' },
+      ]);
+    } catch (requestError) {
+      setError(requestError.message || 'Could not reach Gemini.');
+    } finally {
+      setIsSending(false);
+    }
   }
 
   function handleSubmit(event) {
